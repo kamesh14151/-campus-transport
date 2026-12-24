@@ -101,7 +101,11 @@ app.post('/api/auth/change-password', requireAuth,
 // ---------- Generic CRUD for vehicles / drivers (staff only) ----------
 function recordSchema(fields: readonly string[], required: string[]) {
   const shape: Record<string, z.ZodTypeAny> = {}
-  for (const f of fields) shape[f] = required.includes(f) ? z.string().trim().min(1).max(2000) : z.string().trim().max(2000).optional().default('')
+  for (const f of fields) {
+    shape[f] = (f === 'image' || f === 'photo')
+      ? z.string().trim().max(2000).regex(/^(\/images\/|https?:\/\/|data:image\/|$)/, 'Image must be a /images/ path or http(s) URL').optional().default('')
+      : required.includes(f) ? z.string().trim().min(1).max(2000) : z.string().trim().max(2000).optional().default('')
+  }
   return z.object(shape).strip()
 }
 function crud(table: 'vehicles' | 'drivers', fields: readonly string[], required: string[], idPrefix: string) {

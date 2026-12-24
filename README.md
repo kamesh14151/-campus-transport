@@ -1,5 +1,17 @@
 # Campus Transport — College Transport Management (V1)
 
+
+## Single source of truth
+
+This GitHub repository is the **single source of truth** for Campus Transport design and code.
+The Space live preview and this repo must use the same layout, sidebar, header, dashboard cards,
+list/form styling, blue Frappe theme, profile menu and mock bus/driver images. Make design changes
+here first, then mirror them to any preview — do not maintain a separate design elsewhere.
+
+Mock bus/driver images are local SVG illustrations in `public/images/` (offline-safe, no external
+photo licensing). Vehicle `image` and driver `photo` fields accept a `/images/...` path or an
+http(s) URL; existing databases are migrated automatically (column added + mock images backfilled).
+
 Internal college transport system, Version 1. Frappe Desk–style UI with a Frappe blue theme. Built from the functional specification
 *College Transport Management ERP — Frappe / ERPNext Functional Specification*
 (24 December 2026).

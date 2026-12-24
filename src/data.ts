@@ -29,6 +29,7 @@ export type Field = {
 export const BUS_FIELDS: Field[] = [
   { key: 'regNo', label: 'Registration Number', section: 'Identity', required: true },
   { key: 'name', label: 'Bus Name / Display Name', section: 'Identity', required: true },
+  { key: 'image', label: 'Vehicle Image (path or URL)', section: 'Identity' },
   { key: 'type', label: 'Vehicle Type', type: 'select', options: ['Bus', 'Mini Bus', 'Van', 'Car', 'Other'], section: 'Identity' },
   { key: 'make', label: 'Make', section: 'Identity' },
   { key: 'model', label: 'Model', section: 'Identity' },
@@ -60,6 +61,7 @@ export const BUS_FIELDS: Field[] = [
 export const DRIVER_FIELDS: Field[] = [
   { key: 'code', label: 'Driver Code', section: 'Person', required: true },
   { key: 'name', label: 'Driver Name', section: 'Person', required: true },
+  { key: 'photo', label: 'Driver Photo (path or URL)', section: 'Person' },
   { key: 'email', label: 'Login Email', section: 'Person', required: true },
   { key: 'mobile', label: 'Mobile Number', section: 'Contact', required: true },
   { key: 'alternate', label: 'Alternate Number', section: 'Contact' },
@@ -86,25 +88,25 @@ export const DRIVER_FIELDS: Field[] = [
 ]
 
 const bus = (id: string, p: Partial<Bus>): Bus => ({
-  id, regNo: '', name: '', type: 'Bus', make: '', model: '', year: '', capacity: '', category: 'College-owned',
+  id, regNo: '', name: '', image: '', type: 'Bus', make: '', model: '', year: '', capacity: '', category: 'College-owned',
   fuel: 'Diesel', odometer: '', status: 'Active', campus: 'Main Campus', rcNo: '', registrationDate: '',
   insuranceProvider: '', insuranceNo: '', insuranceExpiry: '', fcNo: '', fcExpiry: '', permitType: '',
   permitNo: '', permitExpiry: '', pucNo: '', pucExpiry: '', lastService: '', nextService: '', notes: '', ...p,
 } as Bus)
 
 export const SEED_BUSES: Bus[] = [
-  bus('BUS-01', { regNo: 'TN30 AB 1234', name: 'Bus 01', make: 'Ashok Leyland', model: 'Viking', year: '2022', capacity: '52', odometer: '84210', insuranceProvider: 'Demo Insurance', insuranceNo: 'INS-1001', insuranceExpiry: '2027-02-10', fcNo: 'FC-1001', fcExpiry: '2027-01-18', permitType: 'College', permitNo: 'PER-1001', permitExpiry: '2027-03-01', pucNo: 'PUC-1001', pucExpiry: '2027-01-05', lastService: '2026-11-20', nextService: '2027-01-20' }),
-  bus('BUS-02', { regNo: 'TN30 CD 5678', name: 'Bus 02', make: 'Tata', model: 'Starbus', year: '2021', capacity: '48', odometer: '96740', status: 'Under Maintenance', insuranceExpiry: '2026-12-30', fcExpiry: '2027-02-14', permitExpiry: '2027-04-01', pucExpiry: '2026-12-28', lastService: '2026-12-22', nextService: '2027-02-22', notes: 'Brake inspection in workshop.' }),
-  bus('BUS-03', { regNo: 'TN30 EF 9012', name: 'Bus 03', make: 'Ashok Leyland', model: 'Cheetah', year: '2023', capacity: '40', odometer: '45120', insuranceExpiry: '2027-06-01', fcExpiry: '2027-05-01', permitExpiry: '2027-06-01', pucExpiry: '2027-02-01' }),
-  bus('BUS-04', { regNo: 'TN30 GH 3456', name: 'Bus 04', make: 'Eicher', model: 'Skyline', year: '2020', capacity: '45', odometer: '112300', status: 'Inactive', insuranceExpiry: '2026-11-15', fcExpiry: '2026-12-01', permitExpiry: '2027-01-15', pucExpiry: '2026-10-20' }),
-  bus('BUS-05', { regNo: 'TN30 JK 7890', name: 'Bus 05', make: 'Tata', model: 'Ultra', year: '2024', capacity: '52', odometer: '18900', insuranceExpiry: '2027-09-01', fcExpiry: '2027-08-01', permitExpiry: '2027-09-01', pucExpiry: '2027-03-01' }),
-  bus('BUS-06', { regNo: 'TN30 LM 2345', name: 'Bus 06', type: 'Mini Bus', make: 'Force', model: 'Traveller', year: '2022', capacity: '26', odometer: '62340', category: 'Leased', insuranceExpiry: '2027-01-12', fcExpiry: '2027-01-25', permitExpiry: '2027-02-01', pucExpiry: '2027-01-08' }),
-  bus('VAN-01', { regNo: 'TN30 NP 6789', name: 'Staff Van', type: 'Van', make: 'Force', model: 'Traveller', year: '2023', capacity: '17', odometer: '31120', category: 'Leased', insuranceExpiry: '2027-06-15', fcExpiry: '2027-05-15', permitExpiry: '2027-06-15', pucExpiry: '2027-02-15' }),
-  bus('BUS-07', { regNo: 'TN30 QR 1122', name: 'Bus 07', make: 'Ashok Leyland', model: 'Viking', year: '2019', capacity: '52', odometer: '148750', status: 'Accident Hold', insuranceExpiry: '2027-04-01', fcExpiry: '2026-12-20', permitExpiry: '2027-04-01', pucExpiry: '2026-12-10', notes: 'Awaiting insurance survey.' }),
+  bus('BUS-01', { regNo: 'TN30 AB 1234', name: 'Bus 01', image: '/images/buses/bus-01.svg', make: 'Ashok Leyland', model: 'Viking', year: '2022', capacity: '52', odometer: '84210', insuranceProvider: 'Demo Insurance', insuranceNo: 'INS-1001', insuranceExpiry: '2027-02-10', fcNo: 'FC-1001', fcExpiry: '2027-01-18', permitType: 'College', permitNo: 'PER-1001', permitExpiry: '2027-03-01', pucNo: 'PUC-1001', pucExpiry: '2027-01-05', lastService: '2026-11-20', nextService: '2027-01-20' }),
+  bus('BUS-02', { regNo: 'TN30 CD 5678', name: 'Bus 02', image: '/images/buses/bus-02.svg', make: 'Tata', model: 'Starbus', year: '2021', capacity: '48', odometer: '96740', status: 'Under Maintenance', insuranceExpiry: '2026-12-30', fcExpiry: '2027-02-14', permitExpiry: '2027-04-01', pucExpiry: '2026-12-28', lastService: '2026-12-22', nextService: '2027-02-22', notes: 'Brake inspection in workshop.' }),
+  bus('BUS-03', { regNo: 'TN30 EF 9012', name: 'Bus 03', image: '/images/buses/bus-03.svg', make: 'Ashok Leyland', model: 'Cheetah', year: '2023', capacity: '40', odometer: '45120', insuranceExpiry: '2027-06-01', fcExpiry: '2027-05-01', permitExpiry: '2027-06-01', pucExpiry: '2027-02-01' }),
+  bus('BUS-04', { regNo: 'TN30 GH 3456', name: 'Bus 04', image: '/images/buses/bus-04.svg', make: 'Eicher', model: 'Skyline', year: '2020', capacity: '45', odometer: '112300', status: 'Inactive', insuranceExpiry: '2026-11-15', fcExpiry: '2026-12-01', permitExpiry: '2027-01-15', pucExpiry: '2026-10-20' }),
+  bus('BUS-05', { regNo: 'TN30 JK 7890', name: 'Bus 05', image: '/images/buses/bus-05.svg', make: 'Tata', model: 'Ultra', year: '2024', capacity: '52', odometer: '18900', insuranceExpiry: '2027-09-01', fcExpiry: '2027-08-01', permitExpiry: '2027-09-01', pucExpiry: '2027-03-01' }),
+  bus('BUS-06', { regNo: 'TN30 LM 2345', name: 'Bus 06', image: '/images/buses/bus-06.svg', type: 'Mini Bus', make: 'Force', model: 'Traveller', year: '2022', capacity: '26', odometer: '62340', category: 'Leased', insuranceExpiry: '2027-01-12', fcExpiry: '2027-01-25', permitExpiry: '2027-02-01', pucExpiry: '2027-01-08' }),
+  bus('VAN-01', { regNo: 'TN30 NP 6789', name: 'Staff Van', image: '/images/buses/van-01.svg', type: 'Van', make: 'Force', model: 'Traveller', year: '2023', capacity: '17', odometer: '31120', category: 'Leased', insuranceExpiry: '2027-06-15', fcExpiry: '2027-05-15', permitExpiry: '2027-06-15', pucExpiry: '2027-02-15' }),
+  bus('BUS-07', { regNo: 'TN30 QR 1122', name: 'Bus 07', image: '/images/buses/bus-07.svg', make: 'Ashok Leyland', model: 'Viking', year: '2019', capacity: '52', odometer: '148750', status: 'Accident Hold', insuranceExpiry: '2027-04-01', fcExpiry: '2026-12-20', permitExpiry: '2027-04-01', pucExpiry: '2026-12-10', notes: 'Awaiting insurance survey.' }),
 ]
 
 const driver = (n: number, p: Partial<Driver>): Driver => ({
-  id: `DRV-000${n}`, code: `DRV-000${n}`, name: '', email: `driver${n}@college.edu`, mobile: '', alternate: '',
+  id: `DRV-000${n}`, code: `DRV-000${n}`, name: '', photo: `/images/drivers/driver-${n}.svg`, email: `driver${n}@college.edu`, mobile: '', alternate: '',
   address: '', emergencyName: '', emergencyNumber: '', emergencyRelation: '', category: 'Permanent',
   joiningDate: '', contractEnd: '', department: 'Transport', licenceNo: '', licenceClass: 'HMV',
   licenceAuthority: 'RTO Salem', licenceIssue: '', licenceExpiry: '', badgeNo: '', badgeExpiry: '',

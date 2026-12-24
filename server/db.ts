@@ -44,6 +44,25 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_drivers_email ON drivers(email);
 CREATE UNIQUE INDEX IF NOT EXISTS idx_drivers_licenceNo ON drivers(licenceNo);
 `)
 
+// Migration for existing databases: add image columns and backfill mock images.
+function ensureColumn(table: string, column: string) {
+  const cols = db.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[]
+  if (!cols.some((c) => c.name === column)) {
+    db.exec(`ALTER TABLE ${table} ADD COLUMN "${column}" TEXT NOT NULL DEFAULT ''`)
+  }
+}
+ensureColumn('vehicles', 'image')
+ensureColumn('drivers', 'photo')
+for (const bus of SEED_BUSES) {
+  db.prepare("UPDATE vehicles SET image = ? WHERE id = ? AND (image IS NULL OR image = '')").run(bus.image, bus.id)
+}
+for (const driver of SEED_DRIVERS) {
+  db.prepare("UPDATE drivers SET photo = ? WHERE id = ? AND (photo IS NULL OR photo = '')").run(driver.photo, driver.id)
+}
+// Any other existing records without an image get a generic mock so lists never look empty.
+db.exec("UPDATE vehicles SET image = '/images/buses/bus-01.svg' WHERE image IS NULL OR image = ''")
+db.exec("UPDATE drivers SET photo = '/images/drivers/driver-1.svg' WHERE photo IS NULL OR photo = ''")
+
 export function audit(userId: number | null, action: string, entity: string, entityId?: string, detail = '') {
   db.prepare('INSERT INTO audit_log (user_id, action, entity, entity_id, detail) VALUES (?, ?, ?, ?, ?)')
     .run(userId, action, entity, entityId ?? null, detail)

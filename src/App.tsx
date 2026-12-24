@@ -30,6 +30,25 @@ function Badge({ text }: { text: string }) {
   return <span className={`badge ${tone}`}>{text}</span>
 }
 
+function BusThumb({ bus, large = false }: { bus?: Bus | null; large?: boolean }) {
+  const [broken, setBroken] = useState(false)
+  if (!bus?.image || broken) return <span className={`bus-thumb fallback ${large ? 'large' : ''}`} aria-label="Bus image">🚌</span>
+  return <img className={`bus-thumb ${large ? 'large' : ''}`} src={bus.image} alt={`${bus.name} (${bus.regNo})`}
+    loading="lazy" onError={() => setBroken(true)} />
+}
+function DriverAvatar({ driver, name, size = '' }: { driver?: Driver; name?: string; size?: string }) {
+  const [broken, setBroken] = useState(false)
+  const label = driver?.name || name || '?'
+  if (!driver?.photo || broken) return <span className={`avatar ${size}`} aria-hidden="true">{initials(label)}</span>
+  return <img className={`avatar-img ${size}`} src={driver.photo} alt={label} loading="lazy" onError={() => setBroken(true)} />
+}
+function ImagePreview({ fieldKey, value, label }: { fieldKey: string; value?: string; label: string }) {
+  const [broken, setBroken] = useState(false)
+  useEffect(() => setBroken(false), [value])
+  if (!value || broken) return <span className="image-preview fallback">{fieldKey === 'photo' ? '👤' : '🚌'}<small>No image</small></span>
+  return <img className={`image-preview ${fieldKey === 'photo' ? 'round' : ''}`} src={value} alt={label} onError={() => setBroken(true)} />
+}
+
 function RecordForm({ fields, record, onSave, onCancel, title }: {
   fields: Field[]; record: Record<string, string>; onSave: (r: Record<string, string>) => void
   onCancel: () => void; title: string
@@ -54,6 +73,10 @@ function RecordForm({ fields, record, onSave, onCancel, title }: {
                 </select>
               ) : f.type === 'textarea' ? (
                 <textarea rows={2} value={form[f.key] || ''} onChange={(e) => setForm({ ...form, [f.key]: e.target.value })} />
+              ) : (f.key === 'image' || f.key === 'photo') ? (
+                <span className="image-field"><ImagePreview fieldKey={f.key} value={form[f.key]} label={f.label} />
+                  <input type="text" placeholder="/images/buses/bus-01.svg or https://…"
+                    value={form[f.key] || ''} onChange={(e) => setForm({ ...form, [f.key]: e.target.value })} /></span>
               ) : (
                 <input type={f.type || 'text'} value={form[f.key] || ''} onChange={(e) => setForm({ ...form, [f.key]: e.target.value })} />
               )}
@@ -252,9 +275,13 @@ export default function App() {
     <div className="shell">
       <aside>
         <div className="brand"><span className="logo-tile small">CT</span><div><b>Campus Transport</b><small>Transport Office · V1</small></div></div>
+        <div className="side-section">Transport</div>
         <nav>{nav.map(([p, label]) => (
-          <button key={p} className={page === p ? 'active' : ''} onClick={() => { setPage(p); setSearch('') }}>{label}</button>
+          <button key={p} className={page === p ? 'active' : ''} onClick={() => { setPage(p); setSearch('') }}>
+            <span className="nav-icon" aria-hidden="true">{{ dashboard: '▦', buses: '🚌', drivers: '👥', complaints: '✉', routes: '🛣', profile: '👤', settings: '⚙' }[p]}</span>{label}
+          </button>
         ))}</nav>
+        <div className="side-card"><b>Frappe-style Desk</b><small>Internal transport office workspace</small></div>
       </aside>
 
       <div className="content">
@@ -281,14 +308,14 @@ export default function App() {
                 requestAnimationFrame(() => menuRef.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus())
               }
             }}>
-            <span className="avatar" aria-hidden="true">{initials(displayName)}</span>
+            <DriverAvatar driver={me} name={displayName} />
             <span className="avatar-meta"><b>{displayName}</b><small>{roleLabel(session.role)}</small></span>
             <span aria-hidden="true">▾</span>
           </button>
           {menuOpen && (
             <div className="dropdown" role="menu" aria-label="Profile">
               <div className="dropdown-head">
-                <span className="avatar large" aria-hidden="true">{initials(displayName)}</span>
+                <DriverAvatar driver={me} name={displayName} size="large" />
                 <div><b>{displayName}</b><small>{session.email}</small><small>{roleLabel(session.role)}{me ? ` · ${me.code}` : ''}</small></div>
               </div>
               <button type="button" role="menuitem" onClick={() => goPage('profile')}>👤&nbsp; My Profile</button>
@@ -307,7 +334,7 @@ export default function App() {
             <button onClick={() => setShowChangePw(true)}>Change Password</button></div>
           <div className="card form">
             <div className="profile-head">
-              <span className="avatar xl" aria-hidden="true">{initials(displayName)}</span>
+              <DriverAvatar driver={me} name={displayName} size="xl" />
               <div><h2>{displayName}</h2><p className="muted">{session.email}</p>
                 <Badge text={roleLabel(session.role)} />{me && <> <Badge text={me.availability} /> <Badge text={me.verification} /></>}</div>
             </div>
@@ -363,8 +390,17 @@ export default function App() {
         {page === 'dashboard' && isStaff && (<>
           <div className="row"><div><h1>Transport Overview</h1><p className="muted">Fleet, drivers, compliance and complaints at a glance</p></div>
             <button onClick={() => { setPage('buses'); setEditingBus('new') }}>+ Add Bus</button></div>
-          <div className="cards">{stats.map(([label, value]) => (
-            <div className="card stat" key={label}><small>{label}</small><div>{value}</div></div>))}</div>
+          <div className="cards">{stats.map(([label, value], i) => (
+            <div className="card stat" key={label}><span className="stat-icon" aria-hidden="true">{['🚌','✓','🔧','⏸','⚠','💺','🗓','⛔','👥','✓','🪪','✉'][i]}</span>
+              <small>{label}</small><div>{value}</div></div>))}</div>
+          <div className="card"><div className="row"><h2>Fleet at a glance</h2><button className="ghost" onClick={() => setPage('buses')}>View all buses</button></div>
+            <div className="fleet-strip">{buses.slice(0, 8).map((b) => (
+              <button type="button" className="fleet-item" key={b.id} onClick={() => { setPage('buses'); setEditingBus(b) }}>
+                <BusThumb bus={b} large /><b>{b.name}</b><small>{b.regNo} · {b.status}</small></button>))}</div></div>
+          <div className="card"><div className="row"><h2>Drivers</h2><button className="ghost" onClick={() => setPage('drivers')}>View all drivers</button></div>
+            <div className="driver-strip">{drivers.slice(0, 6).map((d) => (
+              <button type="button" className="driver-chip" key={d.id} onClick={() => { setPage('drivers'); setEditingDriver(d) }}>
+                <DriverAvatar driver={d} size="large" /><span><b>{d.name}</b><small>{d.assignedRoute || d.availability}</small></span></button>))}</div></div>
           <div className="card"><h2>Attention Required</h2>
             {buses.filter((b) => { const e = busExpiry(b); return b.status !== 'Active' || (e && daysUntil(e[1]) <= 30) }).map((b) => {
               const e = busExpiry(b)
@@ -378,13 +414,14 @@ export default function App() {
         {page === 'dashboard' && session.role === 'driver' && me && (<>
           <h1>Welcome, {me.name}</h1><p className="muted">Your bus, route and licence</p>
           <div className="cards">
-            <div className="card stat"><small>Assigned Bus</small><div className="stat-text">{myBus ? `${myBus.name}` : 'Not assigned'}</div><small>{me.assignedBus || '—'}</small></div>
+            <div className="card stat bus-stat"><BusThumb bus={myBus} large /><small>Assigned Bus</small><div className="stat-text">{myBus ? `${myBus.name}` : 'Not assigned'}</div><small>{me.assignedBus || '—'}</small></div>
             <div className="card stat"><small>Assigned Route</small><div className="stat-text">{me.assignedRoute || '—'}</div></div>
             <div className="card stat"><small>Licence Expiry</small><div className="stat-text">{me.licenceExpiry}</div><small>{daysUntil(me.licenceExpiry)} days left</small></div>
             <div className="card stat"><small>Open Complaints</small><div>{myComplaints.filter((c) => ['Open', 'In Progress'].includes(c.status)).length}</div></div>
           </div>
-          <div className="card"><h2>My Profile</h2>
-            <p>{me.code} · {me.category} · <Badge text={me.availability} /> <Badge text={me.verification} /></p>
+          <div className="card"><div className="profile-head"><DriverAvatar driver={me} size="xl" />
+            <div><h2>My Profile</h2>
+            <p>{me.code} · {me.category} · <Badge text={me.availability} /> <Badge text={me.verification} /></p></div></div>
             <p className="muted">Mobile {me.mobile} · Licence {me.licenceNo} ({me.licenceClass}) · Badge {me.badgeNo || '—'}</p>
             <button onClick={() => setPage('complaints')}>Raise a Complaint / Issue</button></div>
         </>)}
@@ -405,7 +442,7 @@ export default function App() {
           <div className="card table-wrap"><input className="search" placeholder="Search bus, registration, status…" value={search} onChange={(e) => setSearch(e.target.value)} />
             <table><thead><tr><th>Bus</th><th>Type / Capacity</th><th>Status</th><th>Odometer</th><th>Nearest Expiry</th><th>Actions</th></tr></thead>
               <tbody>{buses.filter((b) => JSON.stringify(b).toLowerCase().includes(q)).map((b) => { const e = busExpiry(b); return (
-                <tr key={b.id}><td><b>{b.name}</b><br />{b.regNo}<br /><small>{b.make} {b.model} {b.year}</small></td>
+                <tr key={b.id}><td><div className="entity-cell"><BusThumb bus={b} /><span><b>{b.name}</b><br />{b.regNo}<br /><small>{b.make} {b.model} {b.year}</small></span></div></td>
                   <td>{b.type}<br /><small>{b.capacity} seats · {b.fuel} · {b.category}</small></td>
                   <td><Badge text={b.status} /></td><td>{(+b.odometer || 0).toLocaleString()} km</td>
                   <td>{e ? <>{e[0]}<br /><small>{e[1]} ({daysUntil(e[1])}d)</small></> : '—'}</td>
@@ -430,7 +467,7 @@ export default function App() {
           <div className="card table-wrap"><input className="search" placeholder="Search driver, code, bus, route…" value={search} onChange={(e) => setSearch(e.target.value)} />
             <table><thead><tr><th>Driver</th><th>Contact</th><th>Licence</th><th>Assigned</th><th>Status</th><th>Actions</th></tr></thead>
               <tbody>{drivers.filter((d) => JSON.stringify(d).toLowerCase().includes(q)).map((d) => (
-                <tr key={d.id}><td><b>{d.name}</b><br /><small>{d.code} · {d.category}</small></td>
+                <tr key={d.id}><td><div className="entity-cell"><DriverAvatar driver={d} size="large" /><span><b>{d.name}</b><br /><small>{d.code} · {d.category}</small></span></div></td>
                   <td>{d.mobile}<br /><small>{d.email}</small></td>
                   <td>{d.licenceNo}<br /><small>Expiry {d.licenceExpiry} ({daysUntil(d.licenceExpiry)}d)</small></td>
                   <td>{d.assignedBus || '—'}<br /><small>{d.assignedRoute || ''}</small></td>
