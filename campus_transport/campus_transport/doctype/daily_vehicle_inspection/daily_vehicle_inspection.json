@@ -1,0 +1,175 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-12-24 21:40:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "inspection_date",
+  "vehicle",
+  "driver",
+  "odometer",
+  "column_break_1",
+  "overall_status",
+  "tyres_ok",
+  "brakes_ok",
+  "lights_ok",
+  "first_aid_ok",
+  "fire_extinguisher_ok",
+  "defects_section",
+  "defects_found",
+  "cleared_by",
+  "override_reason"
+ ],
+ "fields": [
+  {
+   "default": "TINSP-.YYYY.-.#####",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series",
+   "options": "TINSP-.YYYY.-.#####",
+   "reqd": 1
+  },
+  {
+   "default": "Today",
+   "fieldname": "inspection_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Inspection Date",
+   "reqd": 1
+  },
+  {
+   "fieldname": "vehicle",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Vehicle",
+   "options": "Vehicle",
+   "reqd": 1
+  },
+  {
+   "fieldname": "driver",
+   "fieldtype": "Link",
+   "label": "Driver",
+   "options": "Transport Driver Profile"
+  },
+  {
+   "fieldname": "odometer",
+   "fieldtype": "Int",
+   "label": "Odometer"
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Pass",
+   "fieldname": "overall_status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Overall Status",
+   "options": "Pass\nFail\nCleared",
+   "reqd": 1
+  },
+  {
+   "default": "1",
+   "fieldname": "tyres_ok",
+   "fieldtype": "Check",
+   "label": "Tyres OK"
+  },
+  {
+   "default": "1",
+   "fieldname": "brakes_ok",
+   "fieldtype": "Check",
+   "label": "Brakes OK"
+  },
+  {
+   "default": "1",
+   "fieldname": "lights_ok",
+   "fieldtype": "Check",
+   "label": "Lights & Indicators OK"
+  },
+  {
+   "default": "1",
+   "fieldname": "first_aid_ok",
+   "fieldtype": "Check",
+   "label": "First Aid Kit OK"
+  },
+  {
+   "default": "1",
+   "fieldname": "fire_extinguisher_ok",
+   "fieldtype": "Check",
+   "label": "Fire Extinguisher OK"
+  },
+  {
+   "fieldname": "defects_section",
+   "fieldtype": "Section Break",
+   "label": "Defects & Clearance"
+  },
+  {
+   "fieldname": "defects_found",
+   "fieldtype": "Small Text",
+   "label": "Defects Found"
+  },
+  {
+   "fieldname": "cleared_by",
+   "fieldtype": "Link",
+   "label": "Cleared By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "override_reason",
+   "fieldtype": "Small Text",
+   "label": "Authorised Override Reason"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-12-24 21:40:00.000000",
+ "modified_by": "Administrator",
+ "module": "Campus Transport",
+ "name": "Daily Vehicle Inspection",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Transport Super Admin",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Transport Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Maintenance Staff",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Driver"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

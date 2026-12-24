@@ -1,0 +1,150 @@
+{
+ "charts": [],
+ "content": "[{\"id\":\"ct_header\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Sona College Transport ERP</b></span>\",\"col\":12}},{\"id\":\"ct_s1\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Bus Details\",\"col\":3}},{\"id\":\"ct_s2\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Drivers\",\"col\":3}},{\"id\":\"ct_s3\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Complaints Inbox\",\"col\":3}},{\"id\":\"ct_s4\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Document Register\",\"col\":3}},{\"id\":\"ct_dash_block\",\"type\":\"custom_block\",\"data\":{\"custom_block_name\":\"Campus Transport Dashboard\",\"col\":12}}]",
+ "creation": "2026-12-24 21:50:00",
+ "custom_blocks": [
+  {
+   "custom_block_name": "Campus Transport Dashboard",
+   "label": "Campus Transport Dashboard"
+  }
+ ],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "for_user": "",
+ "hide_custom": 0,
+ "icon": "bus",
+ "idx": 0,
+ "is_hidden": 0,
+ "label": "Campus Transport",
+ "links": [
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Fleet & Staff",
+   "link_count": 3,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Bus Details (Vehicle)",
+   "link_count": 0,
+   "link_to": "Vehicle",
+   "link_type": "DocType",
+   "onboard": 1,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Drivers",
+   "link_count": 0,
+   "link_to": "Transport Driver Profile",
+   "link_type": "DocType",
+   "onboard": 1,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Document Register",
+   "link_count": 0,
+   "link_to": "Transport Document",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Operations & Support",
+   "link_count": 2,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Complaints Inbox",
+   "link_count": 0,
+   "link_to": "Transport Complaint",
+   "link_type": "DocType",
+   "onboard": 1,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Routes & Trips (V2)",
+   "link_count": 0,
+   "link_to": "routes-and-trips",
+   "link_type": "Page",
+   "onboard": 0,
+   "type": "Link"
+  }
+ ],
+ "modified": "2026-12-24 22:32:38.508151",
+ "modified_by": "Administrator",
+ "module": "Campus Transport",
+ "name": "Campus Transport",
+ "number_cards": [],
+ "owner": "Administrator",
+ "parent_page": "",
+ "public": 1,
+ "quick_lists": [],
+ "roles": [
+  {
+   "role": "Transport Super Admin"
+  },
+  {
+   "role": "Transport Manager"
+  },
+  {
+   "role": "Accounts Staff"
+  },
+  {
+   "role": "Maintenance Staff"
+  }
+ ],
+ "sequence_id": 1.0,
+ "shortcuts": [
+  {
+   "color": "Blue",
+   "label": "Transport Overview",
+   "link_to": "transport-overview",
+   "type": "Page"
+  },
+  {
+   "color": "Green",
+   "label": "Bus Details",
+   "link_to": "Vehicle",
+   "type": "DocType"
+  },
+  {
+   "color": "Blue",
+   "label": "Drivers",
+   "link_to": "Transport Driver Profile",
+   "type": "DocType"
+  },
+  {
+   "color": "Red",
+   "label": "Complaints Inbox",
+   "link_to": "Transport Complaint",
+   "type": "DocType"
+  },
+  {
+   "color": "Orange",
+   "label": "Document Register",
+   "link_to": "Transport Document",
+   "type": "DocType"
+  },
+  {
+   "color": "Grey",
+   "label": "Routes & Trips (V2)",
+   "link_to": "routes-and-trips",
+   "type": "Page"
+  }
+ ],
+ "title": "Campus Transport"
+}

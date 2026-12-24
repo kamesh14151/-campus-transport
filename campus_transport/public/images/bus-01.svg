@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 220" width="400" height="220">
+  <rect width="400" height="220" fill="#dbeafe"/>
+  <rect x="0" y="175" width="400" height="45" fill="#cbd5e1"/>
+  <rect x="40" y="55" width="320" height="110" rx="14" fill="#1b6ef3"/>
+  <rect x="58" y="72" width="52" height="38" rx="4" fill="#eff6ff"/>
+  <rect x="118" y="72" width="52" height="38" rx="4" fill="#eff6ff"/>
+  <rect x="178" y="72" width="52" height="38" rx="4" fill="#eff6ff"/>
+  <rect x="238" y="72" width="52" height="38" rx="4" fill="#eff6ff"/>
+  <rect x="298" y="72" width="48" height="52" rx="4" fill="#bfdbfe"/>
+  <rect x="40" y="122" width="250" height="12" fill="#ffffff" opacity="0.25"/>
+  <circle cx="105" cy="168" r="22" fill="#1e293b"/>
+  <circle cx="105" cy="168" r="10" fill="#94a3b8"/>
+  <circle cx="295" cy="168" r="22" fill="#1e293b"/>
+  <circle cx="295" cy="168" r="10" fill="#94a3b8"/>
+  <text x="200" y="34" text-anchor="middle" font-family="system-ui, sans-serif" font-size="16" font-weight="700" fill="#1b6ef3">BUS 01 · MAIN</text>
+</svg>

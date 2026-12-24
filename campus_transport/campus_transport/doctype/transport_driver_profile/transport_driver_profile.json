@@ -1,0 +1,396 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "field:driver_code",
+ "creation": "2026-12-24 21:40:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "person_section",
+  "driver_name",
+  "driver_code",
+  "employee",
+  "column_break_person",
+  "photo",
+  "user",
+  "home_campus",
+  "contact_section",
+  "mobile",
+  "alternate_mobile",
+  "address",
+  "column_break_contact",
+  "emergency_contact_name",
+  "emergency_contact_number",
+  "emergency_contact_relationship",
+  "employment_section",
+  "employment_category",
+  "joining_date",
+  "column_break_employment",
+  "contract_end_date",
+  "department",
+  "licence_section",
+  "licence_number",
+  "licence_class",
+  "issuing_authority",
+  "column_break_licence",
+  "licence_issue_date",
+  "licence_expiry_date",
+  "badge_number",
+  "badge_expiry_date",
+  "status_section",
+  "availability_status",
+  "verification_status",
+  "column_break_status",
+  "assigned_bus",
+  "assigned_route",
+  "remarks"
+ ],
+ "fields": [
+  {
+   "fieldname": "person_section",
+   "fieldtype": "Section Break",
+   "label": "Person"
+  },
+  {
+   "bold": 1,
+   "fieldname": "driver_name",
+   "fieldtype": "Data",
+   "in_global_search": 1,
+   "in_list_view": 1,
+   "label": "Driver Name",
+   "permlevel": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "driver_code",
+   "fieldtype": "Data",
+   "in_global_search": 1,
+   "in_list_view": 1,
+   "label": "Driver Code",
+   "permlevel": 1,
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "employee",
+   "fieldtype": "Link",
+   "label": "Employee (HRMS)",
+   "options": "Employee",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "column_break_person",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "photo",
+   "fieldtype": "Attach Image",
+   "label": "Photo"
+  },
+  {
+   "fieldname": "user",
+   "fieldtype": "Link",
+   "label": "User Account",
+   "options": "User",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "home_campus",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Home Campus",
+   "options": "Transport Campus",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "contact_section",
+   "fieldtype": "Section Break",
+   "label": "Contact & Emergency"
+  },
+  {
+   "fieldname": "mobile",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Mobile",
+   "reqd": 1
+  },
+  {
+   "fieldname": "alternate_mobile",
+   "fieldtype": "Data",
+   "label": "Alternate Mobile"
+  },
+  {
+   "fieldname": "address",
+   "fieldtype": "Small Text",
+   "label": "Address"
+  },
+  {
+   "fieldname": "column_break_contact",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "emergency_contact_name",
+   "fieldtype": "Data",
+   "label": "Emergency Contact Name"
+  },
+  {
+   "fieldname": "emergency_contact_number",
+   "fieldtype": "Data",
+   "label": "Emergency Contact Number"
+  },
+  {
+   "fieldname": "emergency_contact_relationship",
+   "fieldtype": "Data",
+   "label": "Emergency Contact Relationship"
+  },
+  {
+   "fieldname": "employment_section",
+   "fieldtype": "Section Break",
+   "label": "Employment"
+  },
+  {
+   "default": "Permanent",
+   "fieldname": "employment_category",
+   "fieldtype": "Select",
+   "in_standard_filter": 1,
+   "label": "Category",
+   "options": "Permanent\nContract\nOutsourced",
+   "permlevel": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "joining_date",
+   "fieldtype": "Date",
+   "label": "Joining Date",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "column_break_employment",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "contract_end_date",
+   "fieldtype": "Date",
+   "label": "Contract End Date",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "department",
+   "fieldtype": "Link",
+   "label": "Department",
+   "options": "Department",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "licence_section",
+   "fieldtype": "Section Break",
+   "label": "Licence & Badge"
+  },
+  {
+   "fieldname": "licence_number",
+   "fieldtype": "Data",
+   "in_global_search": 1,
+   "label": "Licence Number",
+   "permlevel": 1,
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "default": "HMV / Transport",
+   "fieldname": "licence_class",
+   "fieldtype": "Data",
+   "label": "Licence Class",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "issuing_authority",
+   "fieldtype": "Data",
+   "label": "Issuing Authority",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "column_break_licence",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "licence_issue_date",
+   "fieldtype": "Date",
+   "label": "Licence Issue Date",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "licence_expiry_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Licence Expiry Date",
+   "permlevel": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "badge_number",
+   "fieldtype": "Data",
+   "label": "Badge Number",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "badge_expiry_date",
+   "fieldtype": "Date",
+   "label": "Badge Expiry Date",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "status_section",
+   "fieldtype": "Section Break",
+   "label": "Status & Assignment"
+  },
+  {
+   "default": "Available",
+   "fieldname": "availability_status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Availability",
+   "options": "Available\nOn Duty\nOn Leave\nSuspended\nInactive",
+   "permlevel": 1,
+   "reqd": 1
+  },
+  {
+   "default": "Pending",
+   "fieldname": "verification_status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Verification",
+   "options": "Pending\nVerified\nRejected",
+   "permlevel": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_status",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "assigned_bus",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Assigned Bus",
+   "options": "Vehicle",
+   "permlevel": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "assigned_route",
+   "fieldtype": "Link",
+   "label": "Assigned Route",
+   "options": "Transport Route",
+   "permlevel": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "remarks",
+   "fieldtype": "Small Text",
+   "label": "Remarks",
+   "permlevel": 1
+  }
+ ],
+ "image_field": "photo",
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-12-24 21:40:00.000000",
+ "modified_by": "Administrator",
+ "module": "Campus Transport",
+ "name": "Transport Driver Profile",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "permlevel": 1,
+   "read": 1,
+   "role": "System Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Transport Super Admin",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "permlevel": 1,
+   "read": 1,
+   "role": "Transport Super Admin",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Transport Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "permlevel": 1,
+   "read": 1,
+   "role": "Transport Manager",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "role": "Accounts Staff"
+  },
+  {
+   "permlevel": 1,
+   "read": 1,
+   "role": "Accounts Staff"
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "role": "Maintenance Staff"
+  },
+  {
+   "permlevel": 1,
+   "read": 1,
+   "role": "Maintenance Staff"
+  },
+  {
+   "read": 1,
+   "role": "Driver",
+   "write": 1
+  },
+  {
+   "permlevel": 1,
+   "read": 1,
+   "role": "Driver"
+  }
+ ],
+ "search_fields": "driver_name,driver_code,mobile,licence_number",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "driver_name"
+}

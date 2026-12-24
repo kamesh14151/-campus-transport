@@ -25,8 +25,8 @@ app_license = "mit"
 # ------------------
 
 # include js, css files in header of desk.html
-# app_include_css = "/assets/campus_transport/css/campus_transport.css"
-# app_include_js = "/assets/campus_transport/js/campus_transport.js"
+app_include_css = "/assets/campus_transport/css/campus_transport.css?v=2"
+app_include_js = "/assets/campus_transport/js/campus_transport.js?v=2"
 
 # include js, css files in header of web template
 # web_include_css = "/assets/campus_transport/css/campus_transport.css"
@@ -43,8 +43,13 @@ app_license = "mit"
 # page_js = {"page" : "public/js/file.js"}
 
 # include js in doctype views
-# doctype_js = {"doctype" : "public/js/doctype.js"}
-# doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
+doctype_js = {
+	"Vehicle": "public/js/vehicle.js",
+}
+doctype_list_js = {
+	"Vehicle": "public/js/vehicle_list.js",
+	"Transport Driver Profile": "public/js/driver_list.js",
+}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
 # doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
 
@@ -83,7 +88,46 @@ app_license = "mit"
 # ------------
 
 # before_install = "campus_transport.install.before_install"
-# after_install = "campus_transport.install.after_install"
+after_install = "campus_transport.setup.install.after_install"
+after_migrate = "campus_transport.setup.install.after_install"
+
+doc_events = {
+	"Vehicle": {
+		"validate": "campus_transport.utils.vehicle_hooks.validate_vehicle",
+	},
+}
+
+permission_query_conditions = {
+	"Transport Driver Profile": "campus_transport.utils.permissions.driver_profile_query",
+	"Transport Complaint": "campus_transport.utils.permissions.complaint_query",
+	"Vehicle": "campus_transport.utils.permissions.vehicle_query",
+	"Transport Document": "campus_transport.utils.permissions.document_query",
+}
+
+has_permission = {
+	"Transport Driver Profile": "campus_transport.utils.permissions.driver_profile_has_permission",
+	"Transport Complaint": "campus_transport.utils.permissions.complaint_has_permission",
+	"Vehicle": "campus_transport.utils.permissions.vehicle_has_permission",
+	"Transport Document": "campus_transport.utils.permissions.document_has_permission",
+}
+
+scheduler_events = {
+	"daily": [
+		"campus_transport.tasks.daily.check_document_expiries",
+	],
+}
+
+fixtures = [
+	{"dt": "Role", "filters": [["name", "in", [
+		"Transport Super Admin",
+		"Transport Manager",
+		"Accounts Staff",
+		"Maintenance Staff",
+		"Driver"
+	]]]},
+	{"dt": "Custom Field", "filters": [["dt", "=", "Vehicle"], ["fieldname", "like", "custom_%"]]},
+	{"dt": "Property Setter", "filters": [["doc_type", "=", "Vehicle"]]},
+]
 
 # Uninstallation
 # ------------

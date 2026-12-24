@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+  <rect width="240" height="240" fill="#e0f2fe"/>
+  <circle cx="120" cy="88" r="42" fill="#0369a1" opacity="0.9"/>
+  <path d="M52 215 C52 162, 188 162, 188 215 Z" fill="#0369a1"/>
+  <text x="120" y="100" text-anchor="middle" font-family="system-ui, sans-serif" font-size="30" font-weight="700" fill="#ffffff">VN</text>
+  <text x="120" y="228" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#ffffff">Vijay Nathan</text>
+</svg>

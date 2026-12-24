@@ -1,0 +1,34 @@
+{
+ "content": null,
+ "creation": "2026-12-24 21:45:00.000000",
+ "docstatus": 0,
+ "doctype": "Page",
+ "icon": "dashboard",
+ "idx": 0,
+ "modified": "2026-12-24 21:45:00.000000",
+ "modified_by": "Administrator",
+ "module": "Campus Transport",
+ "name": "transport-overview",
+ "owner": "Administrator",
+ "page_name": "transport-overview",
+ "roles": [
+  {
+   "role": "System Manager"
+  },
+  {
+   "role": "Transport Super Admin"
+  },
+  {
+   "role": "Transport Manager"
+  },
+  {
+   "role": "Accounts Staff"
+  },
+  {
+   "role": "Maintenance Staff"
+  }
+ ],
+ "standard": "Yes",
+ "system_page": 0,
+ "title": "Transport Overview"
+}
