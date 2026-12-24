@@ -1,7 +1,6 @@
 # Campus Transport — College Transport Management (V1)
 
-Internal college transport system, Version 1. Frappe Desk–style UI with a premium
-black theme. Built from the functional specification
+Internal college transport system, Version 1. Frappe Desk–style UI with a Frappe blue theme. Built from the functional specification
 *College Transport Management ERP — Frappe / ERPNext Functional Specification*
 (24 December 2026).
 
