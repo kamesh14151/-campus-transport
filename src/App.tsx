@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { BUS_FIELDS, DRIVER_FIELDS, type Bus, type Complaint, type Driver, type Field } from './data'
 
 type User = { id: number; email: string; name: string; role: 'admin' | 'manager' | 'driver'; driverId: string | null }
-type Page = 'dashboard' | 'buses' | 'drivers' | 'complaints' | 'routes'
+type Page = 'dashboard' | 'buses' | 'drivers' | 'complaints' | 'routes' | 'profile' | 'settings'
+type Theme = 'light' | 'dark'
 
 async function api<T>(path: string, options: RequestInit = {}): Promise<T> {
   const res = await fetch(path, {
@@ -65,6 +66,62 @@ function RecordForm({ fields, record, onSave, onCancel, title }: {
   )
 }
 
+
+const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join('') || '?'
+const roleLabel = (r: User['role']) => r === 'admin' ? 'Transport Super Admin' : r === 'manager' ? 'Transport Manager' : 'Driver'
+
+function ReadOnlyField({ label, value }: { label: string; value?: string }) {
+  return <label>{label}<input value={value || '—'} readOnly /></label>
+}
+
+function ChangePasswordModal({ onClose }: { onClose: () => void }) {
+  const [current, setCurrent] = useState('')
+  const [next, setNext] = useState('')
+  const [confirm, setConfirm] = useState('')
+  const [error, setError] = useState('')
+  const [done, setDone] = useState(false)
+  const [busy, setBusy] = useState(false)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [onClose])
+  async function submit(e: React.FormEvent) {
+    e.preventDefault(); setError('')
+    if (next.length < 8) return setError('New password must be at least 8 characters')
+    if (next !== confirm) return setError('New password and confirmation do not match')
+    if (next === current) return setError('New password must be different from the current password')
+    setBusy(true)
+    try {
+      await api('/api/auth/change-password', { method: 'POST', body: JSON.stringify({ currentPassword: current, newPassword: next }) })
+      setDone(true); setCurrent(''); setNext(''); setConfirm('')
+    } catch (err) { setError(err instanceof Error ? err.message : 'Change password failed') }
+    finally { setBusy(false) }
+  }
+  return (
+    <div className="modal-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose() }}>
+      <div className="card modal" role="dialog" aria-modal="true" aria-labelledby="change-pw-title">
+        <div className="row"><h2 id="change-pw-title">Change Password</h2>
+          <button type="button" className="ghost icon-btn" aria-label="Close" onClick={onClose}>✕</button></div>
+        {done ? (<>
+          <p className="success">✓ Password changed successfully. Use the new password on your next login.</p>
+          <button onClick={onClose}>Done</button>
+        </>) : (
+          <form className="form" onSubmit={submit}>
+            <label>Current Password<input type="password" autoFocus autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} required /></label>
+            <label>New Password<input type="password" autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} required /></label>
+            <label>Confirm New Password<input type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} required /></label>
+            <small>Minimum 8 characters.</small>
+            {error && <p className="error" role="alert">{error}</p>}
+            <div className="row"><button type="submit" disabled={busy}>{busy ? 'Changing…' : 'Change Password'}</button>
+              <button type="button" className="ghost" onClick={onClose}>Cancel</button></div>
+          </form>
+        )}
+      </div>
+    </div>
+  )
+}
+
 export default function App() {
   const [buses, setBuses] = useState<Bus[]>([])
   const [drivers, setDrivers] = useState<Driver[]>([])
@@ -82,6 +139,35 @@ export default function App() {
   const [editingDriver, setEditingDriver] = useState<Driver | 'new' | null>(null)
   const [openComplaint, setOpenComplaint] = useState<string | null>(null)
   const [draft, setDraft] = useState({ category: 'Vehicle', priority: 'Normal', bus: '', description: '' })
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [showChangePw, setShowChangePw] = useState(false)
+  const [globalSearch, setGlobalSearch] = useState('')
+  const [theme, setTheme] = useState<Theme>(() => (localStorage.getItem('ct_theme') === 'dark' ? 'dark' : 'light'))
+  const menuRef = useRef<HTMLDivElement>(null)
+  const avatarRef = useRef<HTMLButtonElement>(null)
+  const searchRef = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    localStorage.setItem('ct_theme', theme)
+  }, [theme])
+  useEffect(() => {
+    if (!menuOpen) return
+    const onDown = (e: MouseEvent) => { if (!menuRef.current?.contains(e.target as Node)) setMenuOpen(false) }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { setMenuOpen(false); avatarRef.current?.focus() }
+    }
+    document.addEventListener('mousedown', onDown)
+    document.addEventListener('keydown', onKey)
+    return () => { document.removeEventListener('mousedown', onDown); document.removeEventListener('keydown', onKey) }
+  }, [menuOpen])
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); searchRef.current?.focus() }
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [])
 
   const isStaff = session && session.role !== 'driver'
   const me = session?.role === 'driver' ? meDriver : undefined
@@ -130,7 +216,7 @@ export default function App() {
   }
   async function logout() {
     await api('/api/auth/logout', { method: 'POST' }).catch(() => {})
-    setSession(null); setBuses([]); setDrivers([]); setComplaints([]); setMeDriver(undefined)
+    setMenuOpen(false); setSession(null); setBuses([]); setDrivers([]); setComplaints([]); setMeDriver(undefined)
   }
   async function refresh() { if (session) await loadAll(session) }
 
@@ -153,6 +239,11 @@ export default function App() {
     ? [['dashboard', 'Transport Overview'], ['buses', 'Bus Details'], ['drivers', 'Drivers'], ['complaints', 'Complaints'], ['routes', 'Routes & Trips']]
     : [['dashboard', 'My Dashboard'], ['complaints', 'My Complaints'], ['routes', 'Routes & Trips']]
 
+  const pageTitle = page === 'profile' ? 'My Profile' : page === 'settings' ? 'Settings'
+    : nav.find(([p]) => p === page)?.[1] || 'Campus Transport'
+  const displayName = isStaff ? session.name : (me?.name || session.name)
+  const notifCount = complaints.filter((c) => ['Open', 'In Progress'].includes(c.status)).length
+  const goPage = (p: Page) => { setPage(p); setMenuOpen(false); setSearch('') }
   const q = search.toLowerCase()
   const myComplaints = complaints
   const myBus = myBusRecord
@@ -164,14 +255,105 @@ export default function App() {
         <nav>{nav.map(([p, label]) => (
           <button key={p} className={page === p ? 'active' : ''} onClick={() => { setPage(p); setSearch('') }}>{label}</button>
         ))}</nav>
-        <div className="side-foot">
-          <b>{isStaff ? session.name : me?.name}</b>
-          <small>{isStaff ? session.role : `Driver · ${me?.code}`}</small>
-          <button className="ghost light" onClick={logout}>Logout</button>
-        </div>
       </aside>
 
+      <div className="content">
+      <header className="topbar">
+        <div className="topbar-title"><span className="muted">Campus Transport</span><span aria-hidden="true"> / </span><b>{pageTitle}</b></div>
+        <form className="topbar-search" onSubmit={(e) => {
+          e.preventDefault(); setSearch(globalSearch)
+          setPage(isStaff ? 'buses' : 'complaints')
+        }}>
+          <input ref={searchRef} value={globalSearch} onChange={(e) => setGlobalSearch(e.target.value)}
+            placeholder="Search or type a command  (Ctrl + K)" aria-label="Search" />
+        </form>
+        <button type="button" className="ghost icon-btn notif" aria-label={`Notifications: ${notifCount} open complaints`}
+          title="Open complaints" onClick={() => goPage('complaints')}>
+          🔔{notifCount > 0 && <span className="notif-badge">{notifCount}</span>}
+        </button>
+        <div className="profile-menu" ref={menuRef}>
+          <button type="button" ref={avatarRef} className="avatar-btn" aria-haspopup="menu" aria-expanded={menuOpen}
+            aria-label={`Profile menu for ${displayName}`}
+            onClick={() => setMenuOpen((o) => !o)}
+            onKeyDown={(e) => {
+              if (e.key === 'ArrowDown') {
+                e.preventDefault(); setMenuOpen(true)
+                requestAnimationFrame(() => menuRef.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus())
+              }
+            }}>
+            <span className="avatar" aria-hidden="true">{initials(displayName)}</span>
+            <span className="avatar-meta"><b>{displayName}</b><small>{roleLabel(session.role)}</small></span>
+            <span aria-hidden="true">▾</span>
+          </button>
+          {menuOpen && (
+            <div className="dropdown" role="menu" aria-label="Profile">
+              <div className="dropdown-head">
+                <span className="avatar large" aria-hidden="true">{initials(displayName)}</span>
+                <div><b>{displayName}</b><small>{session.email}</small><small>{roleLabel(session.role)}{me ? ` · ${me.code}` : ''}</small></div>
+              </div>
+              <button type="button" role="menuitem" onClick={() => goPage('profile')}>👤&nbsp; My Profile</button>
+              <button type="button" role="menuitem" onClick={() => goPage('settings')}>⚙️&nbsp; Settings</button>
+              <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); setShowChangePw(true) }}>🔑&nbsp; Change Password</button>
+              <div className="dropdown-sep" />
+              <button type="button" role="menuitem" onClick={logout}>↪&nbsp; Logout</button>
+            </div>
+          )}
+        </div>
+      </header>
+
       <main>
+        {page === 'profile' && (<>
+          <div className="row"><div><h1>My Profile</h1><p className="muted">User account{me ? ' and Transport Driver Profile' : ''}</p></div>
+            <button onClick={() => setShowChangePw(true)}>Change Password</button></div>
+          <div className="card form">
+            <div className="profile-head">
+              <span className="avatar xl" aria-hidden="true">{initials(displayName)}</span>
+              <div><h2>{displayName}</h2><p className="muted">{session.email}</p>
+                <Badge text={roleLabel(session.role)} />{me && <> <Badge text={me.availability} /> <Badge text={me.verification} /></>}</div>
+            </div>
+            <fieldset><legend>Account</legend><div className="fields">
+              <ReadOnlyField label="Full Name" value={displayName} />
+              <ReadOnlyField label="Email" value={session.email} />
+              <ReadOnlyField label="Role" value={roleLabel(session.role)} />
+              <ReadOnlyField label="User ID" value={String(session.id)} />
+              {me && <ReadOnlyField label="Driver Code" value={me.code} />}
+            </div></fieldset>
+            {me ? [...new Set(DRIVER_FIELDS.map((f) => f.section))].map((section) => (
+              <fieldset key={section}><legend>{section}</legend><div className="fields">
+                {DRIVER_FIELDS.filter((f) => f.section === section).map((f) => (
+                  <ReadOnlyField key={f.key} label={f.label} value={me[f.key]} />))}
+              </div></fieldset>
+            )) : <p className="muted">Transport office staff account. Driver details appear here for driver logins; manage driver records from the Drivers page.</p>}
+            {me && <fieldset><legend>Assignment</legend><div className="fields">
+              <ReadOnlyField label="Assigned Bus" value={myBus ? `${myBus.name} (${myBus.regNo})` : me.assignedBus} />
+              <ReadOnlyField label="Assigned Route" value={me.assignedRoute} />
+              <ReadOnlyField label="Licence Expiry" value={`${me.licenceExpiry} (${daysUntil(me.licenceExpiry)} days left)`} />
+            </div></fieldset>}
+          </div>
+        </>)}
+
+        {page === 'settings' && (<>
+          <h1>Settings</h1><p className="muted">Account, session and appearance</p>
+          <div className="card form">
+            <fieldset><legend>Account &amp; Session</legend><div className="fields">
+              <ReadOnlyField label="Name" value={displayName} />
+              <ReadOnlyField label="Email" value={session.email} />
+              <ReadOnlyField label="Role" value={roleLabel(session.role)} />
+              <ReadOnlyField label="Session" value="Signed in · expires after 12 hours" />
+            </div></fieldset>
+            <fieldset><legend>Appearance</legend><div className="fields">
+              <label>Theme
+                <select value={theme} onChange={(e) => setTheme(e.target.value as Theme)}>
+                  <option value="light">Light</option><option value="dark">Dark</option>
+                </select></label>
+            </div><small>Saved on this device, like Frappe Desk theme preference.</small></fieldset>
+            <fieldset><legend>Security</legend>
+              <p className="muted">Change your login password. You will stay signed in on this device.</p>
+              <button type="button" onClick={() => setShowChangePw(true)}>Change Password</button>
+            </fieldset>
+          </div>
+        </>)}
+
         {page === 'routes' && (
           <div className="card notfound"><div className="code">404</div><h1>Routes &amp; Trips — Coming in Version 2</h1>
             <p className="muted">This page is intentionally not built in V1. Routes, stops, trips and dispatch arrive in the next version.</p>
@@ -307,6 +489,8 @@ export default function App() {
           </div>
         </>)}
       </main>
+      </div>
+      {showChangePw && <ChangePasswordModal onClose={() => setShowChangePw(false)} />}
     </div>
   )
 }
