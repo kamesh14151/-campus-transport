@@ -47,11 +47,14 @@ def create_college_company():
 
 
 def configure_system_settings():
+	logo_url = "/assets/campus_transport/images/app-logo.svg"
 	frappe.db.set_single_value("System Settings", "setup_complete", 1)
 	frappe.db.set_single_value("System Settings", "time_zone", "Asia/Kolkata")
 	frappe.db.set_single_value("System Settings", "country", "India")
-	frappe.db.set_single_value("Navbar Settings", "app_logo", "")
+	frappe.db.set_single_value("Navbar Settings", "app_logo", logo_url)
 	frappe.db.set_single_value("Website Settings", "app_name", "Sona College Transport ERP")
+	frappe.db.set_single_value("Website Settings", "app_logo", logo_url)
+	frappe.db.set_single_value("Website Settings", "favicon", logo_url)
 
 
 def hide_non_transport_workspaces():

@@ -11,15 +11,14 @@ app_license = "mit"
 # required_apps = []
 
 # Each item in the list will be shown as an app in the apps page
-# add_to_apps_screen = [
-# 	{
-# 		"name": "campus_transport",
-# 		"logo": "/assets/campus_transport/logo.png",
-# 		"title": "Campus Transport",
-# 		"route": "/campus_transport",
-# 		"has_permission": "campus_transport.api.permission.has_app_permission"
-# 	}
-# ]
+add_to_apps_screen = [
+	{
+		"name": "campus_transport",
+		"logo": "/assets/campus_transport/images/app-logo.svg",
+		"title": "Sona Transport",
+		"route": "/app/campus-transport",
+	}
+]
 
 # Includes in <head>
 # ------------------
