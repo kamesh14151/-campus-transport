@@ -5,25 +5,60 @@ black theme. Built from the functional specification
 *College Transport Management ERP — Frappe / ERPNext Functional Specification*
 (24 December 2026).
 
-V1 is a Vite + React + TypeScript front-end prototype: data is seeded demo data
-persisted in `localStorage`. It proves the screens and workflows before the
-Frappe/ERPNext build (see Roadmap).
+V1 is now a complete end-to-end app: Vite + React + TypeScript frontend,
+Node/Express API backend, and SQLite database (`node:sqlite`, no native build).
+Demo data is seeded into the database on first run only.
 
 ## Run locally
 
 ```bash
 npm install
-npm run dev      # http://localhost:5173
-npm run build    # production build into dist/
-npm run preview  # preview the production build
+cp .env.example .env   # set JWT_SECRET to a long random value
+npm run dev            # API :3001 + frontend http://localhost:5173 (proxies /api)
+npm run build          # typecheck + production frontend build into dist/
+npm start              # production: API + built frontend on PORT (default 3001)
 ```
 
-Requires Node.js 18+.
+Requires Node.js 22.5+ (built-in `node:sqlite`). Database file defaults to
+`data/campus-transport.db` (gitignored); set `DATABASE_PATH` to change it.
+Demo buses/drivers/complaints and demo users are seeded automatically when
+the database is empty.
+
+## Architecture & security
+
+- **Backend** (`server/`): Express API, SQLite tables `users`, `vehicles`,
+  `drivers`, `complaints`, `audit_log`. Parameterized SQL only.
+- **Passwords**: bcrypt-hashed (cost 12), never returned by the API.
+- **Sessions**: JWT in an `httpOnly`, `SameSite=Lax` cookie (`Secure` in
+  production), 12-hour expiry. `JWT_SECRET` is required in production.
+- **RBAC**: admin/manager = transport office (all buses, drivers, complaints,
+  dashboard); driver = only own profile, assigned bus and own complaints.
+  Enforced server-side on every route.
+- **Hardening**: Helmet headers, CORS restricted to `CORS_ORIGIN`, login
+  rate limiting (20 attempts / 15 min), Zod validation on every input,
+  unique registration/driver-code/email/licence constraints, audit log for
+  logins and create/update/delete actions.
+- **Change password**: `POST /api/auth/change-password` (current + new).
+
+## API
+
+| Method | Route | Who |
+| --- | --- | --- |
+| POST | `/api/auth/login` · `/api/auth/logout` · `/api/auth/change-password` | any / logged-in |
+| GET | `/api/auth/me` | logged-in |
+| GET/POST | `/api/vehicles`, `/api/drivers` | staff |
+| PUT/DELETE | `/api/vehicles/:id`, `/api/drivers/:id` | staff |
+| GET | `/api/driver/me` | driver (own profile, bus, complaints) |
+| GET/POST | `/api/complaints` | driver: own · staff: all / driver creates |
+| PATCH | `/api/complaints/:id` | staff (status + reply) |
+| GET | `/api/dashboard` | staff |
+| GET | `/api/health` | public |
 
 ## Demo logins
 
-> Fictional demo accounts, shown on the login page for the college demo.
-> Change/remove them before entering any real driver data.
+> Fictional demo accounts for local/demo use only. They are **not** shown on
+> the login page. Change every demo password (or set `SEED_*_PASSWORD` in
+> `.env` before first run on a fresh DB) before entering any real data.
 
 | Role | Email | Password |
 | --- | --- | --- |
@@ -57,14 +92,18 @@ Requires Node.js 18+.
   (Open / In Progress / Resolved / Closed) and reply. Seeded with 3 complaints.
 - **Routes & Trips** — 404 placeholder page in V1, by design.
 
-Data persists in `localStorage` (`campus-transport:*:v1` keys). Clear site data
-to reset to the demo seed.
+Data persists in SQLite (`data/campus-transport.db` by default). Delete the
+database file to reset to the demo seed.
 
 ## Project structure
 
 ```
+server/
+  index.ts    Express API: auth, RBAC, CRUD, complaints, dashboard
+  db.ts       SQLite schema, seeding, audit log
+  fields.ts   §4.1/§4.2 column lists
 src/
-  App.tsx     screens, auth, dashboard, list/form/complaint workflows
+  App.tsx     screens, auth, dashboard, list/form/complaint workflows (API-driven)
   data.ts     types, §4.1/§4.2 field definitions, demo seed data
   styles.css  Frappe Desk style, black premium theme
   main.tsx    entry point

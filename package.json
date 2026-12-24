@@ -1,1 +1,44 @@
-{"dependencies":{"react":"^19.1.0","react-dom":"^19.1.0"},"description":"College Transport Management — Version 1 (Frappe Desk style, internal admin + driver login)","devDependencies":{"@types/react":"^19.1.0","@types/react-dom":"^19.1.0","@vitejs/plugin-react":"^4.4.1","typescript":"~5.8.3","vite":"^6.3.5"},"name":"campus-transport","private":true,"scripts":{"build":"tsc -b && vite build","dev":"vite","preview":"vite preview"},"type":"module","version":"1.0.0"}
+{
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "concurrently": "^10.1.0",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.6",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
+    "jsonwebtoken": "^9.0.3",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "zod": "^4.6.7"
+  },
+  "description": "College Transport Management — Version 1 (Frappe Desk style, internal admin + driver login)",
+  "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
+    "@types/cookie-parser": "^1.4.10",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@vitejs/plugin-react": "^4.4.1",
+    "tsx": "^4.23.16",
+    "typescript": "~5.8.3",
+    "vite": "^6.3.5"
+  },
+  "name": "campus-transport",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently -n api,web -c black,gray \"npm run dev:api\" \"npm run dev:web\"",
+    "dev:api": "tsx watch --env-file-if-exists=.env server/index.ts",
+    "dev:web": "vite",
+    "build": "tsc -b && tsc -p tsconfig.server.json && vite build",
+    "start": "NODE_ENV=production tsx --env-file-if-exists=.env server/index.ts",
+    "preview": "vite preview"
+  },
+  "type": "module",
+  "version": "1.0.0",
+  "engines": {
+    "node": ">=22.5"
+  }
+}

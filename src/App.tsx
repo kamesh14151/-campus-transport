@@ -1,29 +1,21 @@
 import { useEffect, useMemo, useState } from 'react'
-import {
-  BUS_FIELDS, DRIVER_FIELDS, SEED_BUSES, SEED_COMPLAINTS, SEED_DRIVERS,
-  type Bus, type Complaint, type Driver, type Field,
-} from './data'
+import { BUS_FIELDS, DRIVER_FIELDS, type Bus, type Complaint, type Driver, type Field } from './data'
 
-// Demo accounts (fictional). Change/remove before entering real data.
-const ADMIN_USERS = [
-  { email: 'admin@college.edu', password: 'admin123', name: 'Transport Admin', role: 'Transport Super Admin' },
-  { email: 'manager@college.edu', password: 'manager123', name: 'Transport Manager', role: 'Transport Manager' },
-]
-const DRIVER_PASSWORD = 'driver123'
-
-type Session = { kind: 'admin'; name: string; role: string } | { kind: 'driver'; driverId: string }
+type User = { id: number; email: string; name: string; role: 'admin' | 'manager' | 'driver'; driverId: string | null }
 type Page = 'dashboard' | 'buses' | 'drivers' | 'complaints' | 'routes'
 
-function useStored<T>(key: string, seed: T) {
-  const [value, setValue] = useState<T>(() => {
-    try {
-      const raw = localStorage.getItem(key)
-      return raw ? (JSON.parse(raw) as T) : seed
-    } catch { return seed }
+async function api<T>(path: string, options: RequestInit = {}): Promise<T> {
+  const res = await fetch(path, {
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
+    ...options,
   })
-  useEffect(() => { localStorage.setItem(key, JSON.stringify(value)) }, [key, value])
-  return [value, setValue] as const
+  const data = await res.json().catch(() => ({}))
+  if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`)
+  return data as T
 }
+const clean = (r: Record<string, string>, fields: Field[]) =>
+  Object.fromEntries(fields.map((f) => [f.key, r[f.key] || '']))
 
 const daysUntil = (d: string) => (d ? Math.ceil((new Date(d).getTime() - Date.now()) / 86400000) : 99999)
 const busExpiry = (b: Bus) =>
@@ -74,13 +66,16 @@ function RecordForm({ fields, record, onSave, onCancel, title }: {
 }
 
 export default function App() {
-  const [buses, setBuses] = useStored<Bus[]>('campus-transport:buses:v1', SEED_BUSES)
-  const [drivers, setDrivers] = useStored<Driver[]>('campus-transport:drivers:v1', SEED_DRIVERS)
-  const [complaints, setComplaints] = useStored<Complaint[]>('campus-transport:complaints:v1', SEED_COMPLAINTS)
-  const [session, setSession] = useState<Session | null>(null)
+  const [buses, setBuses] = useState<Bus[]>([])
+  const [drivers, setDrivers] = useState<Driver[]>([])
+  const [complaints, setComplaints] = useState<Complaint[]>([])
+  const [meDriver, setMeDriver] = useState<Driver | undefined>(undefined)
+  const [myBusRecord, setMyBusRecord] = useState<Bus | null>(null)
+  const [session, setSession] = useState<User | null>(null)
+  const [loading, setLoading] = useState(true)
   const [page, setPage] = useState<Page>('dashboard')
-  const [email, setEmail] = useState('admin@college.edu')
-  const [password, setPassword] = useState('admin123')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
   const [loginError, setLoginError] = useState('')
   const [search, setSearch] = useState('')
   const [editingBus, setEditingBus] = useState<Bus | 'new' | null>(null)
@@ -88,7 +83,8 @@ export default function App() {
   const [openComplaint, setOpenComplaint] = useState<string | null>(null)
   const [draft, setDraft] = useState({ category: 'Vehicle', priority: 'Normal', bus: '', description: '' })
 
-  const me = session?.kind === 'driver' ? drivers.find((d) => d.id === session.driverId) : undefined
+  const isStaff = session && session.role !== 'driver'
+  const me = session?.role === 'driver' ? meDriver : undefined
   const stats = useMemo(() => {
     const expiring = buses.filter((b) => { const e = busExpiry(b); return e && daysUntil(e[1]) >= 0 && daysUntil(e[1]) <= 30 }).length
     const expired = buses.filter((b) => { const e = busExpiry(b); return e && daysUntil(e[1]) < 0 }).length
@@ -105,15 +101,40 @@ export default function App() {
     ] as [string, number][]
   }, [buses, drivers, complaints])
 
-  function login(e: React.FormEvent) {
-    e.preventDefault()
-    const admin = ADMIN_USERS.find((u) => u.email === email.trim().toLowerCase() && u.password === password)
-    if (admin) { setSession({ kind: 'admin', name: admin.name, role: admin.role }); setPage('dashboard'); return }
-    const driver = drivers.find((d) => d.email.toLowerCase() === email.trim().toLowerCase())
-    if (driver && password === DRIVER_PASSWORD) { setSession({ kind: 'driver', driverId: driver.id }); setPage('dashboard'); return }
-    setLoginError('Invalid email or password. Use a demo login below.')
+  async function loadAll(user: User) {
+    if (user.role === 'driver') {
+      const data = await api<{ driver: Driver; bus: Bus | null; complaints: Complaint[] }>('/api/driver/me')
+      setMeDriver(data.driver); setMyBusRecord(data.bus); setComplaints(data.complaints)
+    } else {
+      const [v, d, c] = await Promise.all([
+        api<{ items: Bus[] }>('/api/vehicles'), api<{ items: Driver[] }>('/api/drivers'),
+        api<{ items: Complaint[] }>('/api/complaints'),
+      ])
+      setBuses(v.items); setDrivers(d.items); setComplaints(c.items)
+    }
   }
+  useEffect(() => {
+    api<{ user: User }>('/api/auth/me')
+      .then(async ({ user }) => { setSession(user); await loadAll(user) })
+      .catch(() => setSession(null))
+      .finally(() => setLoading(false))
+  }, [])
+  async function login(e: React.FormEvent) {
+    e.preventDefault(); setLoginError('')
+    try {
+      const { user } = await api<{ user: User }>('/api/auth/login', {
+        method: 'POST', body: JSON.stringify({ email: email.trim().toLowerCase(), password }),
+      })
+      setSession(user); setPage('dashboard'); setPassword(''); await loadAll(user)
+    } catch (err) { setLoginError(err instanceof Error ? err.message : 'Login failed') }
+  }
+  async function logout() {
+    await api('/api/auth/logout', { method: 'POST' }).catch(() => {})
+    setSession(null); setBuses([]); setDrivers([]); setComplaints([]); setMeDriver(undefined)
+  }
+  async function refresh() { if (session) await loadAll(session) }
 
+  if (loading) return <section className="login"><div className="card login-card">Loading…</div></section>
   if (!session) return (
     <section className="login"><div className="card login-card">
       <div className="logo-tile">CT</div>
@@ -124,21 +145,17 @@ export default function App() {
         {loginError && <p className="error">{loginError}</p>}
         <button type="submit">Login</button>
       </form>
-      <div className="demo">
-        <b>Demo logins</b>
-        <p>Admin — admin@college.edu / admin123<br />Manager — manager@college.edu / manager123<br />
-        Drivers — driver1@college.edu … driver6@college.edu / driver123</p>
-      </div>
+      <p className="muted">Use your transport office or driver account. Contact the transport office if you cannot log in.</p>
     </div></section>
   )
 
-  const nav: [Page, string][] = session.kind === 'admin'
+  const nav: [Page, string][] = isStaff
     ? [['dashboard', 'Transport Overview'], ['buses', 'Bus Details'], ['drivers', 'Drivers'], ['complaints', 'Complaints'], ['routes', 'Routes & Trips']]
     : [['dashboard', 'My Dashboard'], ['complaints', 'My Complaints'], ['routes', 'Routes & Trips']]
 
   const q = search.toLowerCase()
-  const myComplaints = me ? complaints.filter((c) => c.driverId === me.id) : complaints
-  const myBus = me ? buses.find((b) => b.regNo === me.assignedBus) : undefined
+  const myComplaints = complaints
+  const myBus = myBusRecord
 
   return (
     <div className="shell">
@@ -148,9 +165,9 @@ export default function App() {
           <button key={p} className={page === p ? 'active' : ''} onClick={() => { setPage(p); setSearch('') }}>{label}</button>
         ))}</nav>
         <div className="side-foot">
-          <b>{session.kind === 'admin' ? session.name : me?.name}</b>
-          <small>{session.kind === 'admin' ? session.role : `Driver · ${me?.code}`}</small>
-          <button className="ghost light" onClick={() => setSession(null)}>Logout</button>
+          <b>{isStaff ? session.name : me?.name}</b>
+          <small>{isStaff ? session.role : `Driver · ${me?.code}`}</small>
+          <button className="ghost light" onClick={logout}>Logout</button>
         </div>
       </aside>
 
@@ -161,7 +178,7 @@ export default function App() {
             <button onClick={() => setPage('dashboard')}>Back to Dashboard</button></div>
         )}
 
-        {page === 'dashboard' && session.kind === 'admin' && (<>
+        {page === 'dashboard' && isStaff && (<>
           <div className="row"><div><h1>Transport Overview</h1><p className="muted">Fleet, drivers, compliance and complaints at a glance</p></div>
             <button onClick={() => { setPage('buses'); setEditingBus('new') }}>+ Add Bus</button></div>
           <div className="cards">{stats.map(([label, value]) => (
@@ -176,7 +193,7 @@ export default function App() {
           </div>
         </>)}
 
-        {page === 'dashboard' && session.kind === 'driver' && me && (<>
+        {page === 'dashboard' && session.role === 'driver' && me && (<>
           <h1>Welcome, {me.name}</h1><p className="muted">Your bus, route and licence</p>
           <div className="cards">
             <div className="card stat"><small>Assigned Bus</small><div className="stat-text">{myBus ? `${myBus.name}` : 'Not assigned'}</div><small>{me.assignedBus || '—'}</small></div>
@@ -190,16 +207,18 @@ export default function App() {
             <button onClick={() => setPage('complaints')}>Raise a Complaint / Issue</button></div>
         </>)}
 
-        {page === 'buses' && session.kind === 'admin' && (<>
+        {page === 'buses' && isStaff && (<>
           <div className="row"><div><h1>Bus Details</h1><p className="muted">Vehicle master — docx §4.1 fields</p></div>
             <button onClick={() => setEditingBus('new')}>+ Add Bus</button></div>
           {editingBus && <RecordForm title={editingBus === 'new' ? 'New Bus' : `Edit ${editingBus.name}`} fields={BUS_FIELDS}
             record={editingBus === 'new' ? Object.fromEntries(BUS_FIELDS.map((f) => [f.key, f.options?.[0] || ''])) : editingBus}
             onCancel={() => setEditingBus(null)}
-            onSave={(r) => {
-              if (editingBus === 'new') setBuses([...buses, { ...r, id: `BUS-${Date.now()}` } as Bus])
-              else setBuses(buses.map((b) => (b.id === editingBus.id ? { ...b, ...r } : b)))
-              setEditingBus(null)
+            onSave={async (r) => {
+              try {
+                if (editingBus === 'new') await api('/api/vehicles', { method: 'POST', body: JSON.stringify(clean(r, BUS_FIELDS)) })
+                else await api(`/api/vehicles/${editingBus.id}`, { method: 'PUT', body: JSON.stringify(clean(r, BUS_FIELDS)) })
+                setEditingBus(null); await refresh()
+              } catch (err) { alert(err instanceof Error ? err.message : 'Save failed') }
             }} />}
           <div className="card table-wrap"><input className="search" placeholder="Search bus, registration, status…" value={search} onChange={(e) => setSearch(e.target.value)} />
             <table><thead><tr><th>Bus</th><th>Type / Capacity</th><th>Status</th><th>Odometer</th><th>Nearest Expiry</th><th>Actions</th></tr></thead>
@@ -209,20 +228,22 @@ export default function App() {
                   <td><Badge text={b.status} /></td><td>{(+b.odometer || 0).toLocaleString()} km</td>
                   <td>{e ? <>{e[0]}<br /><small>{e[1]} ({daysUntil(e[1])}d)</small></> : '—'}</td>
                   <td><button className="ghost" onClick={() => setEditingBus(b)}>Edit</button>{' '}
-                    <button className="danger" onClick={() => confirm(`Delete ${b.name}?`) && setBuses(buses.filter((x) => x.id !== b.id))}>Delete</button></td></tr>) })}
+                    <button className="danger" onClick={async () => { if (confirm(`Delete ${b.name}?`)) { await api(`/api/vehicles/${b.id}`, { method: 'DELETE' }); await refresh() } }}>Delete</button></td></tr>) })}
               </tbody></table></div>
         </>)}
 
-        {page === 'drivers' && session.kind === 'admin' && (<>
+        {page === 'drivers' && isStaff && (<>
           <div className="row"><div><h1>Drivers</h1><p className="muted">Transport Driver Profiles — docx §4.2 fields</p></div>
             <button onClick={() => setEditingDriver('new')}>+ Add Driver</button></div>
           {editingDriver && <RecordForm title={editingDriver === 'new' ? 'New Driver' : `Edit ${editingDriver.name}`} fields={DRIVER_FIELDS}
             record={editingDriver === 'new' ? Object.fromEntries(DRIVER_FIELDS.map((f) => [f.key, f.options?.[0] || ''])) : editingDriver}
             onCancel={() => setEditingDriver(null)}
-            onSave={(r) => {
-              if (editingDriver === 'new') setDrivers([...drivers, { ...r, id: r.code || `DRV-${Date.now()}` } as Driver])
-              else setDrivers(drivers.map((d) => (d.id === editingDriver.id ? { ...d, ...r } : d)))
-              setEditingDriver(null)
+            onSave={async (r) => {
+              try {
+                if (editingDriver === 'new') await api('/api/drivers', { method: 'POST', body: JSON.stringify(clean(r, DRIVER_FIELDS)) })
+                else await api(`/api/drivers/${editingDriver.id}`, { method: 'PUT', body: JSON.stringify(clean(r, DRIVER_FIELDS)) })
+                setEditingDriver(null); await refresh()
+              } catch (err) { alert(err instanceof Error ? err.message : 'Save failed') }
             }} />}
           <div className="card table-wrap"><input className="search" placeholder="Search driver, code, bus, route…" value={search} onChange={(e) => setSearch(e.target.value)} />
             <table><thead><tr><th>Driver</th><th>Contact</th><th>Licence</th><th>Assigned</th><th>Status</th><th>Actions</th></tr></thead>
@@ -233,20 +254,21 @@ export default function App() {
                   <td>{d.assignedBus || '—'}<br /><small>{d.assignedRoute || ''}</small></td>
                   <td><Badge text={d.availability} /> <Badge text={d.verification} /></td>
                   <td><button className="ghost" onClick={() => setEditingDriver(d)}>Edit</button>{' '}
-                    <button className="danger" onClick={() => confirm(`Delete ${d.name}?`) && setDrivers(drivers.filter((x) => x.id !== d.id))}>Delete</button></td></tr>))}
+                    <button className="danger" onClick={async () => { if (confirm(`Delete ${d.name}?`)) { await api(`/api/drivers/${d.id}`, { method: 'DELETE' }); await refresh() } }}>Delete</button></td></tr>))}
               </tbody></table></div>
         </>)}
 
         {page === 'complaints' && (<>
-          <h1>{session.kind === 'admin' ? 'Complaints Inbox' : 'My Complaints / Issues'}</h1>
-          {session.kind === 'driver' && me && (
-            <form className="card form" onSubmit={(e) => {
+          <h1>{isStaff ? 'Complaints Inbox' : 'My Complaints / Issues'}</h1>
+          {session.role === 'driver' && me && (
+            <form className="card form" onSubmit={async (e) => {
               e.preventDefault()
               if (!draft.description.trim()) return alert('Describe the issue')
-              setComplaints([{ id: `CMP-${String(complaints.length + 1).padStart(4, '0')}`, driverId: me.id, driverName: me.name,
-                ...draft, bus: draft.bus || me.assignedBus, status: 'Open', reply: '', createdAt: new Date().toISOString().slice(0, 10) }, ...complaints])
-              setDraft({ category: 'Vehicle', priority: 'Normal', bus: '', description: '' })
-              alert('Complaint submitted to the transport office')
+              try {
+                await api('/api/complaints', { method: 'POST', body: JSON.stringify(draft) })
+                setDraft({ category: 'Vehicle', priority: 'Normal', bus: '', description: '' })
+                await refresh(); alert('Complaint submitted to the transport office')
+              } catch (err) { alert(err instanceof Error ? err.message : 'Submit failed') }
             }}>
               <h2>Raise a Complaint / Issue</h2><div className="fields">
                 <label>Category<select value={draft.category} onChange={(e) => setDraft({ ...draft, category: e.target.value })}>
@@ -265,11 +287,14 @@ export default function App() {
               <p>{c.description}</p>
               <p className="muted">{c.driverName} · Bus {c.bus || '—'} · {c.createdAt}</p>
               {c.reply && <p className="reply"><b>Transport office:</b> {c.reply}</p>}
-              {session.kind === 'admin' && (openComplaint === c.id ? (
-                <form className="form" onSubmit={(e) => {
+              {isStaff && (openComplaint === c.id ? (
+                <form className="form" onSubmit={async (e) => {
                   e.preventDefault(); const fd = new FormData(e.currentTarget)
-                  setComplaints(complaints.map((x) => x.id === c.id ? { ...x, status: String(fd.get('status')), reply: String(fd.get('reply')) } : x))
-                  setOpenComplaint(null)
+                  try {
+                    await api(`/api/complaints/${c.id}`, { method: 'PATCH',
+                      body: JSON.stringify({ status: String(fd.get('status')), reply: String(fd.get('reply')) }) })
+                    setOpenComplaint(null); await refresh()
+                  } catch (err) { alert(err instanceof Error ? err.message : 'Update failed') }
                 }}>
                   <div className="fields">
                     <label>Status<select name="status" defaultValue={c.status}>{['Open', 'In Progress', 'Resolved', 'Closed'].map((o) => <option key={o}>{o}</option>)}</select></label>
